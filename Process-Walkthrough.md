@@ -8,6 +8,17 @@ Using the 'Player Game Finder' tool, I was able to generate six tables which con
 
 **Scraping the Data**
 
+To scrape the data I first created an 'NFL_scrape' function which takes as input the url of the page you are scraping from and the regular expression which identifies the table within the html code.  To find the regular expression I needed I inspected one of the pro football reference tables.  the The function reads the url using read_html, extracts the table, cleans it of NAs and fixes the labels, and returns a data frame of the table that has been scraped.  This function can only scrape one page at a time.  
 
+I created an encompassing 'football_scrape' function, which takes as an additional input the number of pages that need to be scraped.  The football_scrape function modifies the base url to create a vector of urls, one for each page which needs to be scraped.  Next the function runs through the url vector, scraping each page and adding data frames together to create one large data frame with all scraped tables combined.  Finally, the function fixes column names, cleans the data of blank rows and returns a data frame.
 
+**Merging the Data**
+
+After scraping the data I was now working exclusively in R Studio.  I had six different data sets: rushing, passing and receiving for both NFL and College.  I decided to first merge within leagues and then across leagues.  To merge the NFL data together I created a unique merge column which was Name + Year entered NFL + Year Out of NFL (or 2015 if active).  After doing this I checked for duplicates, and the only duplicate was for "Alex Smith20042015".  It turns out there is an 11 year veteran tight end who plays for the Bengals who has the same name AND draft year as Alex Smith.  I decided to fix this case by hand and merged the data on the merge column, with all=TRUE to keep players who did not appear on all three tables.  For college football data I created a merge column which was Name + School + Last Year in College.  This character was unique for all players.  I merged on the column with all=TRUE.
+
+At this point I had two data sets: one for NFL data and one for College data.  Before merging them I cleaned each data frame and fixed the columns.  First I had to combine some of the categorical columns (Name, To, From, etc.) which had been split in three when merging my data sets.  Afterwards I reordered the columns removed duplicate columns.  Finally, I labeled college stats with a ".c" at the end and NFL stats with a ".n".
+
+Because the two different league tables had very different data, my merging options were limited.  Name was the only variable which linked the players between the two leagues.  I had to get creative and match up last year in college to (rookie NFL season -1) to create a merge character string.  This method would of course fail for players with gaps between their college and NFL careers.  However, it does not fail if a player does not play in his rookie year, so long as he was drafted or is on a roster.  I have not yet found a solution for including gap year players.  I merged the two datasets on the merge character column, and my final data set was complete.
+
+This data set has NFL and College rushing, passing, and receiving data for every player who attempted a pass, caught a pass or had a rushing attempt in either the NFL or NCAA Division 1 between 2000 and 2015.  All the data is from 2000-2015.
   
